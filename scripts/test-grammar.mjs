@@ -49,6 +49,11 @@ assert.deepEqual(constraintsIn("def F = [type a: signed, value] value"), [
     "signed",
 ]);
 assert.deepEqual(constraintsIn("let f: box [a] a = box [a] a"), []);
+assert.deepEqual(constraintsIn("def F = [type a: none, type b: any] !"), [
+    "none",
+    "any",
+]);
+assert.deepEqual(constraintsIn("def F = [<a: any> value] value"), ["any"]);
 
 const scopesIn = (repositoryName, source) => {
     const scopes = [];
@@ -76,5 +81,24 @@ assert.deepEqual(scopesIn("dot-keywords", "value.unbox"), [
     [".", "punctuation.accessor.dot"],
     ["unbox", "keyword.control"],
 ]);
+
+assert.deepEqual(scopesIn("box-constraints", "let b: box<data> T = box < drop > e"), [
+    ["box", "keyword.other"],
+    ["<", "punctuation.definition.type-parameters.begin"],
+    ["data", "storage.type.constraint.par"],
+    [">", "punctuation.definition.type-parameters.end"],
+    ["box", "keyword.other"],
+    ["<", "punctuation.definition.type-parameters.begin"],
+    ["drop", "storage.type.constraint.par"],
+    [">", "punctuation.definition.type-parameters.end"],
+]);
+assert.deepEqual(scopesIn("box-constraints", "dual box<none> !"), [
+    ["box", "keyword.other"],
+    ["<", "punctuation.definition.type-parameters.begin"],
+    ["none", "storage.type.constraint.par"],
+    [">", "punctuation.definition.type-parameters.end"],
+]);
+assert.deepEqual(scopesIn("box-constraints", "let b: box T = box <<1 2>>"), []);
+assert.deepEqual(scopesIn("box-constraints", "box<foo> T"), []);
 
 console.log("Grammar tests passed.");
