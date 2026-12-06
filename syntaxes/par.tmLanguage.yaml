@@ -1,3 +1,6 @@
+name: Par
+fileTypes:
+  - par
 scopeName: source.par
 patterns:
   - include: "#comments"
